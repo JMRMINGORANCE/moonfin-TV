@@ -359,7 +359,7 @@ class _CineSeerrScreenState extends State<CineSeerrScreen> {
                 24,
                 0,
               ),
-              child: cinePageTitle(context, 'Seerr'),
+              child: cinePageTitle(context, cineText(context, 'Descargar películas y series', 'Download movies and shows')),
             ),
           ),
         SliverToBoxAdapter(
@@ -485,7 +485,7 @@ class _CineSeerrScreenState extends State<CineSeerrScreen> {
                   scrollOffset: _scrollOffset,
                   leading: Padding(
                     padding: const EdgeInsets.only(left: 56, top: 6),
-                    child: cinePageTitle(context, 'Seerr'),
+                    child: cinePageTitle(context, cineText(context, 'Descargar películas y series', 'Download movies and shows')),
                   ),
                   chips: const [],
                 ),

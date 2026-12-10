@@ -1,0 +1,15 @@
+diff --git a/lib/preference/seerr_preferences.dart b/lib/preference/seerr_preferences.dart
+--- a/lib/preference/seerr_preferences.dart
++++ b/lib/preference/seerr_preferences.dart
+@@ -46,8 +46,9 @@
+   /// Label for the Seerr integration: the moonbase display name when one is set,
+   /// otherwise [fallback] (typically l10n.seerr).
+   String labelOrDefault(String fallback) {
+-    final name = moonfinDisplayName.trim();
+-    return name.isNotEmpty ? name : fallback;
++    // TaquitoFlix: la barra muestra siempre el nombre de la app ("Descargar
++    // películas y series"), no el nombre técnico que trae el servidor.
++    return fallback;
+   }
+ 
+   String get moonfinVariant => normalizeVariant(_store.getString(_userKey('moonfin_variant')));

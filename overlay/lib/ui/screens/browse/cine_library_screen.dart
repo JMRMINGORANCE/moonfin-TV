@@ -158,14 +158,15 @@ class _CineLibraryScreenState extends State<CineLibraryScreen> {
     if (mounted) setState(() {});
 
     const newest = 'DateCreated,SortName';
+    final genresFuture = _fetchGenres();
     final results = await Future.wait([
       _query(sortBy: newest, limit: 12, fields: '$_fields,RemoteTrailers'),
       _query(sortBy: newest),
       _query(sortBy: 'CommunityRating'),
       _query(sortBy: newest, filters: const ['IsUnplayed']),
       _query(sortBy: newest, filters: const ['IsFavorite']),
-      _query(sortBy: newest, limit: 300, fields: 'Genres'),
     ]);
+    final genres = await genresFuture;
     if (!mounted) return;
 
     // Cabecera: lo último añadido que tenga imagen de fondo.
@@ -177,15 +178,6 @@ class _CineLibraryScreenState extends State<CineLibraryScreen> {
           : AggregatedItem(id: '', serverId: '', rawData: const {}),
     );
     if (_hero!.id.isEmpty) _hero = null;
-
-    final counts = <String, int>{};
-    for (final item in results[5]) {
-      for (final g in item.genres) {
-        counts[g] = (counts[g] ?? 0) + 1;
-      }
-    }
-    final topGenres = counts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
 
     _rows
       ..clear()
@@ -206,18 +198,28 @@ class _CineLibraryScreenState extends State<CineLibraryScreen> {
       cineText(context, 'Las más valoradas', 'Top rated'),
       results[2],
     );
-    setState(() => _loading = false);
+    setState(() {
+      _loading = false;
+      _genres = genres;
+    });
 
-    // Filas por género (lo más reciente primero), en segundo plano.
-    for (final entry in topGenres.take(8)) {
-      final items = await _query(sortBy: newest, genres: [entry.key]);
-      if (!mounted) return;
-      if (items.length >= 4) {
-        setState(() => _rows.add(_CineRowData(entry.key, items)));
+    // Una fila por CADA categoría de la biblioteca (lo más reciente primero),
+    // en orden alfabético y sin ocultar ninguna por tener pocos títulos.
+    // Las categorías vacías no muestran fila (lo filtra el build).
+    final genreRows = await Future.wait([
+      for (final g in genres) _query(sortBy: newest, genres: [g.name]),
+    ]);
+    if (!mounted) return;
+    setState(() {
+      for (var i = 0; i < genres.length; i++) {
+        _rows.add(_CineRowData(genres[i].name, genreRows[i]));
       }
-    }
-    if (mounted) setState(() => _rows.add(topRated));
+      _rows.add(topRated);
+    });
+  }
 
+  /// Todas las categorías (géneros) de este tipo de biblioteca, por nombre.
+  Future<List<({String id, String name})>> _fetchGenres() async {
     try {
       final g = await _client.itemsApi.getGenres(
         parentId: widget.libraryId,
@@ -227,16 +229,15 @@ class _CineLibraryScreenState extends State<CineLibraryScreen> {
         recursive: true,
       );
       final list = g['Items'];
-      if (list is List && mounted) {
-        setState(() {
-          _genres = [
-            for (final m in list)
-              if (m is Map && m['Id'] != null && m['Name'] != null)
-                (id: m['Id'].toString(), name: m['Name'].toString()),
-          ];
-        });
-      }
-    } catch (_) {}
+      if (list is! List) return const [];
+      return [
+        for (final m in list)
+          if (m is Map && m['Id'] != null && m['Name'] != null)
+            (id: m['Id'].toString(), name: m['Name'].toString()),
+      ];
+    } catch (_) {
+      return const [];
+    }
   }
 
   // -- navegación ----------------------------------------------------------

@@ -435,7 +435,7 @@ class _CineSettingsHome extends StatelessWidget {
               ),
               _CineCategoryTile(
                 icon: Icons.view_carousel_rounded,
-                title: _t(context, 'Portada', 'Home'),
+                title: _t(context, 'Pantalla de inicio', 'Home screen'),
                 summary: _homeSummary(context, prefs),
                 onTap: () => _cineOpen(context, const _CineHomePage()),
               ),
@@ -449,7 +449,7 @@ class _CineSettingsHome extends StatelessWidget {
               ),
               _CineCategoryTile(
                 icon: Icons.download_rounded,
-                title: 'Seerr',
+                title: _t(context, 'Pedir películas y series', 'Request movies and shows'),
                 summary: GetIt.instance<PluginSyncService>().seerrAvailable
                     ? _t(context, 'Conectado: descarga desde la app', 'Connected: download from the app')
                     : _t(context, 'Sin conectar', 'Not connected'),
@@ -519,7 +519,7 @@ class _CineSettingsHome extends StatelessWidget {
     final bitrate = prefs.get(UserPreferences.maxBitrate);
     final q = bitrate == 'auto'
         ? _t(context, 'calidad automática', 'automatic quality')
-        : _t(context, 'hasta $bitrate Mbps', 'up to $bitrate Mbps');
+        : _t(context, 'calidad fija', 'fixed quality');
     final skip = prefs.get(UserPreferences.skipForwardLength) ~/ 1000;
     return _t(context, '${q[0].toUpperCase()}${q.substring(1)} · saltos de $skip s',
         '${q[0].toUpperCase()}${q.substring(1)} · $skip s skips');
@@ -1084,12 +1084,12 @@ class _CinePlaybackPage extends StatelessWidget {
         const bitrates = ['auto', '120', '40', '20', '10', '5', '2'];
         final bitrateLabels = [
           _t(context, 'Automática (la mejor que aguante la conexión)', 'Automatic'),
-          _t(context, 'Máxima (120 Mbps)', 'Highest (120 Mbps)'),
-          _t(context, 'Alta (40 Mbps)', 'High (40 Mbps)'),
-          _t(context, 'Buena (20 Mbps)', 'Good (20 Mbps)'),
-          _t(context, 'Media (10 Mbps)', 'Medium (10 Mbps)'),
-          _t(context, 'Ahorro de datos (5 Mbps)', 'Data saver (5 Mbps)'),
-          _t(context, 'Mínima (2 Mbps)', 'Lowest (2 Mbps)'),
+          _t(context, 'Máxima calidad', 'Highest quality'),
+          _t(context, 'Alta calidad', 'High quality'),
+          _t(context, 'Buena calidad', 'Good quality'),
+          _t(context, 'Calidad media', 'Medium quality'),
+          _t(context, 'Ahorro de datos', 'Data saver'),
+          _t(context, 'Mínima (datos muy limitados)', 'Lowest (very limited data)'),
         ];
         final bitrate = prefs.get(UserPreferences.maxBitrate);
         final resolution = prefs.get(UserPreferences.maxVideoResolution);
@@ -1241,7 +1241,7 @@ class _CineHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CinePage(
-      title: _t(context, 'Portada', 'Home'),
+      title: _t(context, 'Pantalla de inicio', 'Home screen'),
       builder: (context, prefs) {
         _CineSettingTile own(
           IconData icon,
@@ -1521,7 +1521,7 @@ class _CineSeerrPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CinePage(
-      title: 'Seerr',
+      title: _t(context, 'Descargar películas y series', 'Download movies and shows'),
       builder: (context, prefs) {
         final connected = GetIt.instance<PluginSyncService>().seerrAvailable;
         final tv = cineIsTv;

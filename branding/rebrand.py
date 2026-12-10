@@ -86,6 +86,8 @@ def rebrand_dart_strings(path: Path):
 # en qué línea estén y sobreviven a las actualizaciones de Moonfin).
 ES_OVERRIDES = {
     "libraries": "Mi biblioteca",
+    "seerr": "Descargar películas y series",
+    "navYou": "Mi perfil",
 }
 
 
@@ -94,7 +96,7 @@ def spanish_overrides():
     for arb in sorted((SRC / "lib/l10n").glob("app_es*.arb")):
         data = json.loads(arb.read_text(encoding="utf-8"))
         for key, value in ES_OVERRIDES.items():
-            if key in data and data[key] != value:
+            if data.get(key) != value:
                 data[key] = value
                 count += 1
         arb.write_text(
